@@ -4,7 +4,9 @@ dist/
 !.env.example
 .dev.vars*
 .wrangler/
+.vercel/
 tmp/
 __pycache__/
 test-results/
 playwright-report/
+.vercel
