@@ -1,4 +1,4 @@
-# Nahjul Balagha Digital Library
+# Babulilm Digital Library
 
 Responsive React + Vite website containing text imported from the user-supplied 1,024-page PDF.
 

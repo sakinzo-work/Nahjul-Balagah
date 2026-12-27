@@ -63,7 +63,7 @@ export default function StudyLoginPrompt({reading,readerType}){
  };
  return <dialog ref={dialog} role="dialog" aria-modal="true" className={`study-login-dialog${touring?' reader-tour-dialog':''}${closing?' is-closing':''}`} aria-labelledby="study-login-title" aria-describedby="study-login-description" onKeyDown={keepFocus} onCancel={event=>{event.preventDefault();close()}} onClick={event=>{if(event.target===event.currentTarget)close()}}>
   <div className="study-login-content">
-   <header className="study-login-top"><div className="study-login-brand"><span aria-hidden="true"><BookOpen size={22} strokeWidth={1.5}/></span><div><strong>Nahjul Balagha</strong><small>{touring?'YOUR READER, EXPLAINED':'YOUR PERSONAL LIBRARY'}</small></div></div><button aria-label={touring?'Close reader guide':'Close login prompt'} onClick={close}><X size={20}/></button></header>
+   <header className="study-login-top"><div className="study-login-brand"><span aria-hidden="true"><BookOpen size={22} strokeWidth={1.5}/></span><div><strong>Babulilm</strong><small>{touring?'YOUR READER, EXPLAINED':'YOUR PERSONAL LIBRARY'}</small></div></div><button aria-label={touring?'Close reader guide':'Close login prompt'} onClick={close}><X size={20}/></button></header>
    {touring?<ReaderGuide signedIn={Boolean(account.user)} onFinish={()=>finishTour()} onSkip={()=>account.user?close():finishTour('skipped')}/>:<><div className="study-login-body">
     <div className="study-login-heading"><h2 id="study-login-title" tabIndex={-1}>{title}</h2><p id="study-login-description">{description}</p></div>
     <AccountPanel embedded onModeChange={setMode} onBeforeSignIn={account.prepareStudyImport} onSignInError={account.cancelStudyImport}/>
