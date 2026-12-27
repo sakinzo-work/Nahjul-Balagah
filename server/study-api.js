@@ -10,7 +10,7 @@ export async function verifyFirebaseToken(token){
  if(typeof payload.sub!=='string'||!payload.sub.length||payload.sub.length>128||payload.iat>now+5||typeof payload.auth_time!=='number'||payload.auth_time>now+5)throw Error('Invalid identity');
  return payload;
 }
-async function openDatabase(env){
+export async function openDatabase(env){
  const client=new MongoClient(env.MONGODB_URI,{maxPoolSize:1,serverSelectionTimeoutMS:8000,connectTimeoutMS:6000,socketTimeoutMS:8000});
  try{await client.connect();return {db:client.db(env.MONGODB_DATABASE||'nahjul_balagha'),close:()=>client.close()}}catch(error){await client.close();throw error}
 }

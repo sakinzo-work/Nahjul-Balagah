@@ -8,6 +8,7 @@ import Brand,{BrandLogo} from './components/Brand.jsx';
 import HomePage from './components/HomePage.jsx';
 import AboutPage from './components/AboutPage.jsx';
 import Profile from './components/Profile.jsx';
+import AdminPage from './components/AdminPage.jsx';
 import SiteHeader from './components/SiteHeader.jsx';
 import GlobalSearch from './components/GlobalSearch.jsx';
 import LibraryPage from './components/LibraryPage.jsx';
@@ -23,10 +24,11 @@ import './professional.css';
 import './reference.css';
 import './recitations.css';
 import './account.css';
+import './account-overrides.css';
 import './login-prompt.css';
 import './reader-guide.css';
 
-const routes={sermons:'Sermons',letters:'Letters',sayings:'Sayings',topics:'Topics',about:'About',search:'Search',bookmarks:'Bookmarks',profile:'Profile',source:'Source book',recitations:'Recitations'};
+const routes={sermons:'Sermons',letters:'Letters',sayings:'Sayings',topics:'Topics',about:'About',search:'Search',bookmarks:'Bookmarks',profile:'Profile',admin:'Admin',source:'Source book',recitations:'Recitations'};
 const routePage=()=>routes[window.location.hash.split('/')[1]]||'Home';
 const routeReader=entries=>{const parts=window.location.hash.split('/');return entries.find(entry=>entry.type.toLowerCase()===parts[1]&&String(entry.number)===parts[2])||null};
 const routeRecitationDetail=()=>window.location.hash.split('/')[1]==='recitations'?getRecitation(window.location.hash.split('/')[2])?.id||null:null;
@@ -79,6 +81,7 @@ function App({entries}){
   <SiteHeader page={page} reader={reader} navigate={navigate} theme={theme} onTheme={onTheme} menu={menu} setMenu={setMenu} onSearch={()=>setSearchOpen(true)}/>
   {reader?<Reader key={contentId(reader)} entry={reader} entries={entries} annotations={annotations} updateAnnotations={updateAnnotations} saved={saved} bookmark={bookmark} navigate={navigate} open={open} translations={translations} initialAnnotation={initialAnnotation} onSource={onSource} theme={theme} onTheme={onTheme}/>
    :page==='Profile'?<Profile entries={entries} annotations={annotations} updateAnnotations={updateAnnotations} saved={saved} bookmark={bookmark} navigate={navigate} open={open}/>
+   :page==='Admin'?<AdminPage navigate={navigate}/>
    :page==='Recitations'?<Recitations key={recitationDetail||'index'} detail={recitationDetail} navigate={navigate}/>
    :page==='Source book'?<SourceBook key={sourcePage} initialPage={sourcePage} navigate={navigate}/>
    :page==='Home'?<HomePage entries={entries} saved={saved} annotations={annotations} navigate={navigate} open={open} bookmark={bookmark} onSearch={value=>{navigate('Search');setQuery(value)}} onTopic={value=>{navigate('Topics');setTopic(value)}}/>

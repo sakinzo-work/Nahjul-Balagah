@@ -1,0 +1,16 @@
+import React,{useCallback,useEffect,useState} from 'react';
+import {Activity,Clock3,RefreshCw,ShieldCheck,Users,AlertCircle} from 'lucide-react';
+import {useAccount} from './AccountProvider.jsx';
+import Breadcrumbs from './Breadcrumbs.jsx';
+import './admin.css';
+
+const formatDuration=seconds=>{const s=Math.max(0,Number(seconds)||0),h=Math.floor(s/3600),m=Math.floor((s%3600)/60);return h?`${h}h ${m}m`:`${m}m`};
+const formatDate=value=>value?new Date(value).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'—';
+export default function AdminPage({navigate}){
+ const {user,ready}=useAccount();const [data,setData]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(false);
+ const load=useCallback(async()=>{if(!user)return;setLoading(true);setError('');try{const token=await user.getIdToken();const response=await fetch('/api/admin',{headers:{Authorization:`Bearer ${token}`}});const body=await response.json();if(!response.ok)throw Error(body.error||'Unable to load admin data.');setData(body)}catch(e){setError(e.message)}finally{setLoading(false)}},[user]);
+ useEffect(()=>{load()},[load]);
+ return <main id="main-content" className="container admin-page"><Breadcrumbs navigate={navigate} items={[{label:'Admin dashboard'}]}/><div className="admin-heading"><div><span className="eyebrow">SECURE ADMIN AREA</span><h1>Library activity</h1><p>Monitor signed-in readers and their recent study activity.</p></div><button className="secondary" onClick={load} disabled={loading||!user}><RefreshCw size={15} className={loading?'admin-spin':''}/>Refresh</button></div>
+ {!ready?<section className="admin-state">Preparing secure access…</section>:!user?<section className="admin-state"><ShieldCheck size={28}/><h2>Administrator sign-in required</h2><p>Sign in with your administrator account, then open this page again.</p></section>:error?<section className="admin-state admin-error"><AlertCircle size={28}/><h2>Admin data unavailable</h2><p>{error}</p><small>Set ADMIN_EMAILS or ADMIN_UIDS in Vercel and make sure Atlas is configured.</small></section>:<><div className="admin-stat-grid"><article><Users/><span>Total users</span><strong>{data?.totalUsers??'—'}</strong></article><article><Activity/><span>Active now</span><strong>{data?.activeNow??'—'}</strong><small>Seen in the last 5 minutes</small></article><article><Clock3/><span>Tracked sessions</span><strong>{data?.users?.length??'—'}</strong><small>Users with cloud activity</small></article></div><section className="admin-table-panel"><div className="admin-table-heading"><div><span className="eyebrow">READER ACCOUNTS</span><h2>Users and activity</h2></div><span>{data?.users?.length||0} records</span></div><div className="admin-table-wrap"><table><thead><tr><th>User</th><th>Last active</th><th>Active time</th><th>Current page</th></tr></thead><tbody>{data?.users?.length?data.users.map(row=><tr key={row.id}><td><strong>{row.email}</strong><small>{formatDate(row.createdAt)}</small></td><td>{formatDate(row.lastActiveAt||row.lastSeenAt)}</td><td>{formatDuration(row.totalActiveSeconds)}</td><td>{row.currentPath}</td></tr>):<tr><td colSpan="4" className="admin-empty">No signed-in activity has been recorded yet.</td></tr>}</tbody></table></div></section></>}
+ </main>;
+}

@@ -26,6 +26,14 @@ export default function AccountProvider({children}){
   const restored=()=>setRevision(v=>v+1);window.addEventListener('study:restored',restored);
   return()=>{cancelled=true;mounted.current=false;unsubscribe?.();engine.current?.dispose();window.removeEventListener('study:restored',restored)};
  },[]);
+ useEffect(()=>{
+  if(!user)return;
+  let stopped=false,last=Date.now(),timer;
+  const send=async seconds=>{if(stopped||document.visibilityState==='hidden'||!navigator.onLine)return;try{const token=await user.getIdToken();await fetch('/api/activity',{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({activeSeconds:seconds,path:window.location.hash||'/'})})}catch{}};
+  const heartbeat=()=>{const now=Date.now(),seconds=Math.min(300,Math.max(0,Math.round((now-last)/1000)));last=now;if(seconds)send(seconds)};
+  timer=setInterval(heartbeat,60000);const onVisible=()=>{last=Date.now();if(document.visibilityState==='visible')send(0)};document.addEventListener('visibilitychange',onVisible);send(0);
+  return()=>{stopped=true;clearInterval(timer);document.removeEventListener('visibilitychange',onVisible);heartbeat()};
+ },[user]);
  const signOut=async()=>{window.dispatchEvent(new Event('study:before-account-change'));await engine.current?.flush();const sdk=await accountSdk();await sdk.leaveAccount()};
  const importGuest=async()=>{await engine.current?.importGuest(guestStudy());saveStored(`nahjul-guest-imported:${uid.current}`,true);setGuestAvailable(false)};
  const value={user,scope,ready,authError,sync,revision,guestAvailable,signOut,importGuest,prepareStudyImport:()=>{pendingGuestImport.current=true},cancelStudyImport:()=>{pendingGuestImport.current=false},retry:()=>engine.current?.retry(),displayName:readStored('nahjul-profile-name',user?.displayName||'Reader')};

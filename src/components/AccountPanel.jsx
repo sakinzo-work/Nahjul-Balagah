@@ -7,6 +7,7 @@ const messages={
  'auth/email-already-in-use':'An account already uses this email. Sign in instead.', 'auth/invalid-email':'Enter a valid email address.', 'auth/weak-password':'Choose a stronger password with at least 8 characters.',
  'auth/too-many-requests':'Too many attempts. Please wait a little before trying again.', 'auth/network-request-failed':'Check your connection and try again.',
  'auth/popup-closed-by-user':'The sign-in window was closed. You can try again.', 'auth/popup-blocked':'Allow the sign-in popup, or use email and password.',
+ 'auth/password-mismatch':'The new passwords do not match.', 'auth/provider-managed':'This account uses Google sign-in. Change its password with Google instead.',
  'auth/operation-not-allowed':'This sign-in method is still being configured. Please try again later.', 'auth/unauthorized-domain':'Sign-in on this website is still being configured. Please try again later.',
 };
 export const syncLabel=sync=>({loading:'Opening your cloud library…',syncing:'Syncing your changes…',pending:'Saved here · sync queued',synced:'Your library is up to date',offline:'Offline · changes saved here',error:'Saved here · sync needs attention',guest:'Saved on this device'}[sync.status]||'Saved on this device');
@@ -15,6 +16,7 @@ export default function AccountPanel({embedded=false,onModeChange,onBeforeSignIn
  const account=useAccount(),{user,sync}=account;
  const [expanded,setExpanded]=useState(embedded),[mode,setMode]=useState('signin'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[name,setName]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [showPassword,setShowPassword]=useState(false);
+ const [securityOpen,setSecurityOpen]=useState(false),[currentPassword,setCurrentPassword]=useState(''),[nextPassword,setNextPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState('');
  useEffect(()=>{onModeChange?.(mode)},[mode,onModeChange]);
  const changeMode=next=>{if(busy)return;setMode(next);setShowPassword(false);setError('');setNotice('')};
  const action=async callback=>{setBusy(true);setError('');setNotice('');try{await callback()}catch(error){onSignInError?.();setError(messages[error.code]||'We could not complete that request. Please try again.')}finally{setBusy(false)}};
@@ -28,6 +30,7 @@ export default function AccountPanel({embedded=false,onModeChange,onBeforeSignIn
   }else await sdk.signIn(email.trim(),password);
   setPassword('');
  })};
+ const changeAccountPassword=e=>{e.preventDefault();action(async()=>{if(nextPassword.length<8)throw Object.assign(new Error(),{code:'auth/weak-password'});if(nextPassword!==confirmPassword)throw Object.assign(new Error(),{code:'auth/password-mismatch'});const sdk=await accountSdk();await sdk.changePassword(currentPassword,nextPassword);setCurrentPassword('');setNextPassword('');setConfirmPassword('');setSecurityOpen(false);setNotice('Your password has been changed successfully.')})};
  const googleButton=<button className="account-google secondary" disabled={busy||!account.ready} onClick={()=>action(async()=>{const sdk=await accountSdk();onBeforeSignIn?.();await sdk.googleSignIn()})}><GoogleIcon/>Continue with Google</button>;
  if(user)return <section className="account-panel account-connected" aria-label="Your account">
   <div className="account-identity"><span className="account-icon"><UserRound size={23}/></span><div><span className="eyebrow">YOUR ACCOUNT</span><strong>{user.email||user.displayName||'Signed in'}</strong><p>Your highlights, saved reading and listening progress, together.</p></div></div>
@@ -35,6 +38,8 @@ export default function AccountPanel({embedded=false,onModeChange,onBeforeSignIn
   {sync.message&&<p className="account-feedback" role="alert">{sync.message}</p>}
   <div className="account-connected-actions"><button className="secondary" disabled={busy||['syncing','loading'].includes(sync.status)} onClick={()=>action(account.retry)}><RefreshCw size={15}/>Sync now</button><button className="account-signout" disabled={busy} onClick={()=>action(account.signOut)}><LogOut size={15}/>Sign out</button></div>
   {account.guestAvailable&&<div className="account-import"><div><strong>Bring your saved study with you</strong><p>This browser has guest highlights or reading history. Add them to your account without replacing your cloud library.</p></div><button className="primary" disabled={busy} onClick={()=>action(account.importGuest)}>Import this device’s study<ArrowRight size={15}/></button></div>}
+  <div className="account-security"><div><strong>Password & security</strong><p>Change your password or use “Forgot password?” from sign in.</p></div><button className="secondary" disabled={busy} onClick={()=>setSecurityOpen(value=>!value)}>{securityOpen?'Close':'Change password'}</button></div>
+  {securityOpen&&<form className="account-password-form" onSubmit={changeAccountPassword}><label>Current password<input type="password" autoComplete="current-password" required value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)}/></label><label>New password<input type="password" autoComplete="new-password" minLength={8} required value={nextPassword} onChange={e=>setNextPassword(e.target.value)}/></label><label>Confirm new password<input type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/></label><button className="primary" disabled={busy}>{busy?'Updating…':'Update password'}</button></form>}
   {error&&<p className="account-feedback" role="alert">{error}</p>}
  </section>;
  if(!expanded)return <section className="account-panel account-invite" aria-label="Sign in to your library"><span className="account-icon"><Cloud size={25}/></span><div><h2>Your library, on every device.</h2><p>Keep your highlights, saved passages and dua progress together.</p></div><button className="primary" onClick={()=>setExpanded(true)}>Sign in / create account<ArrowRight size={16}/></button></section>;
